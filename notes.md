@@ -1,14 +1,16 @@
 # FastAPI + HTMX
-Personal notes for FastAPI + HTMX stack. Referencing this useful [article](https://dev.to/jaydevm/fastapi-and-htmx-a-modern-approach-to-full-stack-bma). <br>
+Personal notes for FastAPI + HTMX stack. Referencing this useful [YouTube video](https://www.youtube.com/watch?v=yu0TbJ2BQso) by BugBytes. <br>
 
 ## Introduction
 ### Benefits of FastAPI
+FastAPI is a high-performance web framework for building APIs in Python.
 * **Performance** - one of the fastest Python frameworks
 * **Easy to Use** - has an intuitive and powerful API 
 * **Automatic Documentation** - documentation is automatically created by Swagger UI
 * **Type Safety** - uses Pydantic to enforce type hints and catch errors early in development
 
 ### Benefits of HTMX
+HTMX handles the frontend of this tech stack
 * **Simplicity** - add dynamic behaviour directly in HTML files
     * no need for complex JavaScript frameworks
 * **Progressive Enhancement** - progressively and iteratively enhance application's interactivity
@@ -16,27 +18,42 @@ Personal notes for FastAPI + HTMX stack. Referencing this useful [article](https
 ## Project Setup
 * `python3 -m venv venv`
 * `source venv/bin/venv`
-* `pip install fastapi uvicorn jinja2 python-multipart`
+* `pip install fastapi uvicorn jinja2`
 * Make `main.py` - this contains the main FastAPI application and routes
+* Make `/templates` directory
+    * In `/templates`, add `index.html`
+* Run Application with Uvicorn: `uvicorn main:app reload`
+    * visit `http://127.0.0.1:8000` to view
+    * should see `Hello World!`
 
 ### main.py
 ```python main.py
-from fastapi import FastAPI, Request, Form
+from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
 app = FastAPI()
 templates = Jinja2Templates(directory="templates")
 
-# Dummy datastore
-items = ["Item 1", "Item 2"]
+@app.get("/index/", response_class=HTMLResponse) # Tells FastAPI to return an HTML response using the specified template
+def index(request: Request):
+    return templates.TemplateResponse(name="index.html", context={}, request=request)
+```
 
-@app.get("/", response_class=HTMLResponse)
-def get_items(request: Request):
-    return templates.TemplateResponse("items.html", {"request": request, "items": items})
+### /templates/index.html
 
-@app.post("/add-item")
-def add_item(request: Request, item: str = Form(...)):
-    items.append(item)
-    return templates.TemplateResponse("partials/item.html", {"request": request, "item": item})
+```HTML
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FastAPI + HTMX Demo</title>
+</head>
+<body>
+    <p>Hello World!</p>
+</body>
+
+</html>
 ```
