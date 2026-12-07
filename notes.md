@@ -35,7 +35,7 @@ from fastapi.templating import Jinja2Templates
 app = FastAPI()
 templates = Jinja2Templates(directory="templates")
 
-@app.get("/index/", response_class=HTMLResponse) # Tells FastAPI to return an HTML response using the specified template
+@app.get("/index/", response_class=HTMLResponse)
 def index(request: Request):
     return templates.TemplateResponse(name="index.html", context={}, request=request)
 ```
@@ -57,3 +57,14 @@ def index(request: Request):
 
 </html>
 ```
+
+## Adding HTMX and Tailwind
+In <head>, below <title> add:
+```HTML
+<script src="https://unpkg.com/htmx.org@1.6.1"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+```
+* First line adds HTMX and second line adds Tailwind
+* Test Tailwind is working by adding some CSS to `index.html`:
+    * `<p class="p-6 bg-red-500">Hello World!</p>`
+    * Refresh app and check Hello world now has a red background
